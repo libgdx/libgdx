@@ -308,6 +308,16 @@ public class Window extends Table implements Styleable<Window.WindowStyle> {
 		this.isModal = isModal;
 	}
 
+	/** Calls {@link Stage#unfocus(Actor)} when a modal window is hidden. */
+	public void setVisible (boolean visible) {
+		if (visible == isVisible()) return;
+		super.setVisible(visible);
+		if (!visible && isModal) {
+			Stage stage = getStage();
+			if (stage != null) stage.unfocus(this);
+		}
+	}
+
 	public void setKeepWithinStage (boolean keepWithinStage) {
 		this.keepWithinStage = keepWithinStage;
 	}
