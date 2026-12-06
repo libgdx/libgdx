@@ -144,6 +144,24 @@ public class Tree<N extends Node, V> extends WidgetGroup implements Styleable<Tr
 		if (indentSpacing == 0) indentSpacing = plusMinusWidth();
 	}
 
+	@Override
+	public void setDebug (boolean enabled, boolean recursively) {
+		super.setDebug(enabled, recursively);
+		if (!recursively) return;
+		for (N node : rootNodes)
+			setNodeDebug(node, enabled);
+	}
+
+	private void setNodeDebug (N node, boolean enabled) {
+		Actor actor = node.actor;
+		if (actor instanceof Group)
+			((Group)actor).setDebug(enabled, true);
+		else
+			actor.setDebug(enabled);
+		for (N child : node.children)
+			setNodeDebug(child, enabled);
+	}
+
 	public void add (N node) {
 		insert(rootNodes.size, node);
 	}
