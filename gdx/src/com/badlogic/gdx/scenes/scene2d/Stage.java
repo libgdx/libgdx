@@ -489,6 +489,10 @@ public class Stage extends InputAdapter implements Disposable {
 	/** Cancels touch focus for all listeners with the specified listener actor.
 	 * @see #cancelTouchFocus() */
 	public void cancelTouchFocus (Actor listenerActor) {
+		cancelTouchFocus(listenerActor, false);
+	}
+
+	private void cancelTouchFocus (Actor listenerActor, boolean includeDescendants) {
 		// Cancel all current touch focuses for the specified listener, allowing for concurrent modification, and never cancel the
 		// same focus twice.
 		InputEvent event = null;
@@ -496,7 +500,8 @@ public class Stage extends InputAdapter implements Disposable {
 		TouchFocus[] items = touchFocuses.begin();
 		for (int i = 0, n = touchFocuses.size; i < n; i++) {
 			TouchFocus focus = items[i];
-			if (focus.listenerActor != listenerActor) continue;
+			if (focus.listenerActor != listenerActor && (!includeDescendants || !focus.listenerActor.isDescendantOf(listenerActor)))
+				continue;
 			if (!touchFocuses.removeValue(focus, true)) continue; // Touch focus already gone.
 
 			if (event == null) {
@@ -629,7 +634,7 @@ public class Stage extends InputAdapter implements Disposable {
 
 	/** Removes the touch, keyboard, and scroll focus for the specified actor and any descendants. */
 	public void unfocus (Actor actor) {
-		cancelTouchFocus(actor);
+		cancelTouchFocus(actor, true);
 		if (scrollFocus != null && scrollFocus.isDescendantOf(actor)) setScrollFocus(null);
 		if (keyboardFocus != null && keyboardFocus.isDescendantOf(actor)) setKeyboardFocus(null);
 	}
