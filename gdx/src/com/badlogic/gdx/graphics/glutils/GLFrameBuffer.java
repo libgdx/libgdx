@@ -285,7 +285,7 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 			}
 
 			if (hasDepthStencilPackedBuffer) {
-				gl.glDeleteBuffer(depthStencilPackedBufferHandle);
+				gl.glDeleteRenderbuffer(depthStencilPackedBufferHandle);
 			} else {
 				if (bufferBuilder.hasDepthRenderBuffer) gl.glDeleteRenderbuffer(depthbufferHandle);
 				if (bufferBuilder.hasStencilRenderBuffer) gl.glDeleteRenderbuffer(stencilbufferHandle);
