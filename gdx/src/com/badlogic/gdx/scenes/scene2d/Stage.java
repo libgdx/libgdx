@@ -500,6 +500,8 @@ public class Stage extends InputAdapter implements Disposable {
 		TouchFocus[] items = touchFocuses.begin();
 		for (int i = 0, n = touchFocuses.size; i < n; i++) {
 			TouchFocus focus = items[i];
+			// An earlier listener may have removed and freed another focus in this snapshot.
+			if (focus.listenerActor == null) continue;
 			if (focus.listenerActor != listenerActor && (!includeDescendants || !focus.listenerActor.isDescendantOf(listenerActor)))
 				continue;
 			if (!touchFocuses.removeValue(focus, true)) continue; // Touch focus already gone.

@@ -98,6 +98,15 @@ public class WindowFocusTest {
 			stage.cancelTouchFocus(other);
 			assertArrayEquals(new int[] {1, 1, 1}, cancelled);
 
+			stage.addTouchFocus(event -> {
+				event.getStage().removeTouchFocus(pointerListener, child, child, 1, Buttons.LEFT);
+				return false;
+			}, window, window, 0, Buttons.LEFT);
+			stage.addTouchFocus(pointerListener, child, child, 1, Buttons.LEFT);
+			stage.addTouchFocus(pointerListener, child, child, 2, Buttons.LEFT);
+			stage.unfocus(window);
+			assertArrayEquals(new int[] {1, 1, 2}, cancelled);
+
 			stage.setKeyboardFocus(other);
 			stage.setScrollFocus(other);
 			window.setVisible(true);
