@@ -355,6 +355,76 @@
                  "width":4.72262,
                  "x":40.1934566145092,
                  "y":55.8634423897582
+                },
+            
+                {
+                 "height":0,
+                 "id":12,
+                 "name":"Class Property List Defaults",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"listClass",
+                         "propertytype":"testClassList",
+                         "type":"class",
+                         "value":
+                            {
+
+                            }
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":20,
+                 "y":76
+                }, 
+                {
+                 "height":0,
+                 "id":13,
+                 "name":"Class Property List Overrides",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"listClass",
+                         "propertytype":"testClassList",
+                         "type":"class",
+                         "value":
+                            {
+                             "classList":[
+                                    {
+                                     "type":"int",
+                                     "value":6
+                                    }, 
+                                    {
+                                     "type":"int",
+                                     "value":2
+                                    },
+                                
+                                    {
+                                     "type":"list",
+                                     "value":[]
+                                    }, 
+                                    {
+                                     "type":"list",
+                                     "value":[
+                                            {
+                                             "type":"string",
+                                             "value":"some"
+                                            }, 
+                                            {
+                                             "type":"string",
+                                             "value":"prop"
+                                            }]
+                                    }]
+                            }
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":43,
+                 "y":76
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -363,7 +433,7 @@
          "y":0
         }],
  "nextlayerid":3,
- "nextobjectid":12,
+ "nextobjectid":14,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

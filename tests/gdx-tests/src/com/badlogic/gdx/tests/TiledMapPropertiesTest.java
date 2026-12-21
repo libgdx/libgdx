@@ -300,6 +300,50 @@ public class TiledMapPropertiesTest extends GdxTest {
 		objProps.remove("rotation");
 		objProps.remove("type");
 		verifyProperty("classList", expectedProps, objProps);
+
+		// verify list inside a class property
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Class Property List Defaults");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(4);
+		listProp.add(2);
+		listProp.add(new Array<>());
+		listProp.add(new Array<>(new String[] {"some", "str"}));
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClassList");
+		nestedProps.put("classList", listProp);
+		expectedProps.put("listClass", nestedProps);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("listClass", expectedProps, objProps);
+
+		// verify list with overrides inside a class property
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Class Property List Overrides");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(6);
+		listProp.add(2);
+		listProp.add(new Array<>());
+		listProp.add(new Array<>(new String[] {"some", "prop"}));
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClassList");
+		nestedProps.put("classList", listProp);
+		expectedProps.put("listClass", nestedProps);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("listClass", expectedProps, objProps);
 	}
 
 	private <T> void verifyProperty (String propName, T expected, T actual) {

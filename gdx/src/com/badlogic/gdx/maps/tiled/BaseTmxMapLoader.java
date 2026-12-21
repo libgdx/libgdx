@@ -692,6 +692,15 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 				}
 				break;
 			}
+			case "list": {
+				if (classProp == null) {
+					// no list values overridden -> use default list values
+					loadListProperty(classProperties, propName, projectClassMember.defaultValue);
+				} else {
+					loadListProperty(classProperties, propName, classProp.getChildren());
+				}
+				break;
+			}
 			default: {
 				String value = classProp == null ? projectClassMember.defaultValue.asString() : getPropertyValue(classProp);
 				loadBasicProperty(classProperties, propName, value, projectClassMember.type);
@@ -726,7 +735,7 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 				final int id = Integer.parseInt(item.get("value"));
 				loadObjectPropertyOfList(list, id);
 			} else {
-				list.add(castProperty(name, item.get("value"), type));
+				list.add(castProperty(name, getPropertyValue(item), type));
 			}
 		}
 		return list;
