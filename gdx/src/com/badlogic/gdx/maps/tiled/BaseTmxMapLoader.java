@@ -552,6 +552,15 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 		return copyElement;
 	}
 
+	/** Returns a deep copy of the source element we pass in, including all of its children. */
+	protected Element cloneElementDeep (Element sourceElement) {
+		Element copyElement = cloneElementShallow(sourceElement);
+		for (int i = 0; i < sourceElement.getChildCount(); i++) {
+			copyElement.addChild(cloneElementDeep(sourceElement.getChild(i)));
+		}
+		return copyElement;
+	}
+
 	/** Merges two <properties> tags from a parent and template. Matching properties from the parent will override the
 	 * template's. */
 	protected Element mergeProperties (Element parentProps, Element templateProps) {
@@ -561,7 +570,7 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 		Element merged = new Element("properties", null);
 		// Set properties from template
 		for (Element property : templateProps.getChildrenByName("property")) {
-			merged.addChild(cloneElementShallow(property));
+			merged.addChild(cloneElementDeep(property));
 		}
 		// Set properties from the parent, matching ones from template will be overridden
 		for (Element property : parentProps.getChildrenByName("property")) {
@@ -577,7 +586,7 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 				}
 			}
 			if (existing != null) merged.removeChild(existing);
-			merged.addChild(cloneElementShallow(property));
+			merged.addChild(cloneElementDeep(property));
 		}
 		return merged;
 	}

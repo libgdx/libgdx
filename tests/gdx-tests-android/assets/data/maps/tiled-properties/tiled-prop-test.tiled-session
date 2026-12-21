@@ -4,11 +4,14 @@
     ],
     "fileStates": {
         "tiled-prop-test.tmj": {
+            "expandedObjectLayers": [
+                2
+            ],
             "scale": 12.42421875,
             "selectedLayer": 1,
             "viewCenter": {
                 "x": 31.993963403131488,
-                "y": 41.652518392756086
+                "y": 79.0794189775514
             }
         },
         "tiled-prop-test.tmj#tiles": {
@@ -21,19 +24,21 @@
             "scale": 11,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 43.13636363636364,
-                "y": 38.227272727272734
+                "x": 20.22727272727273,
+                "y": 73.04545454545456
             }
         },
         "tiled-prop-test.tmx#tiles": {
             "scaleInDock": 1
         }
     },
+    "last.objectTemplatePath": "/home/simon/IdeaProjects/libgdx/tests/gdx-tests-android/assets/data/maps/tiled-properties",
     "map.lastUsedFormat": "tmx",
     "openFiles": [
     ],
     "project": "tiled-prop-test.tiled-project",
-    "property.type": "testClassListHolder",
+    "property.type": "string",
     "recentFiles": [
+        "tiled-prop-test.tmx"
     ]
 }

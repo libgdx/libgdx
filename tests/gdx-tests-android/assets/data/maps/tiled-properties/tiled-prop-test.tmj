@@ -456,6 +456,18 @@
                  "width":0,
                  "x":34,
                  "y":99
+                }, 
+                {
+                 "id":15,
+                 "properties":[
+                        {
+                         "name":"instanceProp",
+                         "type":"string",
+                         "value":"own"
+                        }],
+                 "template":"Template List Object.tj",
+                 "x":7,
+                 "y":94
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -464,7 +476,7 @@
          "y":0
         }],
  "nextlayerid":3,
- "nextobjectid":15,
+ "nextobjectid":16,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

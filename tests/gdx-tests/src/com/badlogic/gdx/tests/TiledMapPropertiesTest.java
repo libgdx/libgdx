@@ -370,6 +370,32 @@ public class TiledMapPropertiesTest extends GdxTest {
 		objProps.remove("rotation");
 		objProps.remove("type");
 		verifyProperty("holder", expectedProps, objProps);
+
+		// verify that list and class properties of a template are kept if the instance has own properties
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Template List Object");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(1);
+		listProp.add("a");
+		expectedProps.put("templateList", listProp);
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClass");
+		nestedProps.put("classColor", Color.GREEN);
+		nestedProps.put("classStr", "");
+		nestedProps.put("classInt", 7);
+		nestedProps.put("classEnumStr", "STR2");
+		nestedProps.put("classObj", null);
+		expectedProps.put("templateClass", nestedProps);
+		expectedProps.put("instanceProp", "own");
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("templateList", expectedProps, objProps);
 	}
 
 	private <T> void verifyProperty (String propName, T expected, T actual) {
