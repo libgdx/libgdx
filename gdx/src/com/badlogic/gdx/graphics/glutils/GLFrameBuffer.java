@@ -342,7 +342,6 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 		}
 	}
 
-
 	protected void deleteRenderBuffers () {
 		GL20 gl = Gdx.gl20;
 
