@@ -56,8 +56,15 @@ public interface TextureArrayData {
 	/** @return whether this implementation can cope with a EGL context loss. */
 	public boolean isManaged ();
 
-	/** @return the internal format of this TextureArray */
+	/** The internal format specifies the number of color components in the texture
+	 * @return the internal format of this TextureArray
+	 * @see <a href="https://registry.khronos.org/OpenGL-Refpages/gl4/html/glTexImage3D.xhtml">glTexImage3D</a> */
 	public int getInternalFormat ();
+
+	/** Specifies the format of the pixel data
+	 * @return the format of this TextureArray
+	 * @see <a href="https://registry.khronos.org/OpenGL-Refpages/gl4/html/glTexImage3D.xhtml">glTexImage3D</a> */
+	public int getFormat();
 
 	/** @return the GL type of this TextureArray */
 	public int getGLType ();
