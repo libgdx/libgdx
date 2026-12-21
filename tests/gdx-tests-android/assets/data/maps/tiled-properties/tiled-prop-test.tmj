@@ -425,6 +425,37 @@
                  "width":0,
                  "x":43,
                  "y":76
+                },
+            
+                {
+                 "height":0,
+                 "id":14,
+                 "name":"List Leak Object",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"holder",
+                         "propertytype":"testClassListHolder",
+                         "type":"class",
+                         "value":
+                            {
+                             "classItems":[
+                                    {
+                                     "propertytype":"testClass",
+                                     "type":"class",
+                                     "value":
+                                        {
+                                         "classInt":99
+                                        }
+                                    }]
+                            }
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":34,
+                 "y":99
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -433,7 +464,7 @@
          "y":0
         }],
  "nextlayerid":3,
- "nextobjectid":14,
+ "nextobjectid":15,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

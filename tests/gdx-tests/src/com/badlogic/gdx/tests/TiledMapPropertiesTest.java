@@ -344,6 +344,32 @@ public class TiledMapPropertiesTest extends GdxTest {
 		objProps.remove("rotation");
 		objProps.remove("type");
 		verifyProperty("listClass", expectedProps, objProps);
+
+		// verify that values of classes inside a list don't leak into the surrounding class
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("List Leak Object");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listClassProps = new MapProperties();
+		listClassProps.put("classColor", Color.GREEN);
+		listClassProps.put("classStr", "");
+		listClassProps.put("classInt", 99);
+		listClassProps.put("classEnumStr", "STR2");
+		listClassProps.put("classObj", null);
+		listProp = new Array<>();
+		listProp.add(listClassProps);
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClassListHolder");
+		nestedProps.put("classInt", 1); // default value, not the 99 of the list item
+		nestedProps.put("classItems", listProp);
+		expectedProps.put("holder", nestedProps);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("holder", expectedProps, objProps);
 	}
 
 	private <T> void verifyProperty (String propName, T expected, T actual) {

@@ -746,10 +746,12 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 	}
 
 	protected Element getPropertyByName (Element classElement, String propName) {
-		// we use getChildrenByNameRecursively here because in case of nested classes,
-		// we get an element with a root property (=class) and inside additional property tags for the real
-		// class properties. If we just use getChildrenByName we don't get any children for a nested class.
-		for (Element property : classElement.getChildrenByNameRecursively("property")) {
+		// The element is either a 'properties' tag or a class property which contains one. Only its direct properties belong to
+		// the class. Properties further down are part of nested classes or lists and must not be matched.
+		Element properties = "properties".equals(classElement.getName()) ? classElement : classElement.getChildByName("properties");
+		if (properties == null) return null;
+
+		for (Element property : properties.getChildrenByName("property")) {
 			if (propName.equals(property.getAttribute("name"))) {
 				return property;
 			}

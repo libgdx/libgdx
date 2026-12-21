@@ -29,10 +29,11 @@
             "scaleInDock": 1
         }
     },
+    "map.lastUsedFormat": "tmx",
     "openFiles": [
     ],
     "project": "tiled-prop-test.tiled-project",
-    "property.type": "testClassList",
+    "property.type": "testClassListHolder",
     "recentFiles": [
     ]
 }

@@ -199,6 +199,37 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
+            "id": 12,
+            "members": [
+                {
+                    "name": "classInt",
+                    "type": "int",
+                    "value": 1
+                },
+                {
+                    "name": "classItems",
+                    "type": "list",
+                    "value": [
+                    ]
+                }
+            ],
+            "name": "testClassListHolder",
+            "type": "class",
+            "useAs": [
+                "property",
+                "map",
+                "layer",
+                "object",
+                "tile",
+                "tileset",
+                "wangcolor",
+                "wangset",
+                "project"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
             "id": 7,
             "members": [
                 {
