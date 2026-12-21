@@ -273,6 +273,11 @@
                                     {
 
                                     }
+                                },
+                            
+                                {
+                                 "type":"string",
+                                 "value":"first line\nsecond line"
                                 }]
                         }],
                  "rotation":0,

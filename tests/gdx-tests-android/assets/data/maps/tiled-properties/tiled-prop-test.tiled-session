@@ -3,6 +3,9 @@
     "expandedProjectPaths": [
     ],
     "fileStates": {
+        "": {
+            "scaleInDock": 1
+        },
         "tiled-prop-test.tmj": {
             "expandedObjectLayers": [
                 2
@@ -10,8 +13,8 @@
             "scale": 12.42421875,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 31.993963403131488,
-                "y": 79.0794189775514
+                "x": 36.581777023203166,
+                "y": 49.13789850971515
             }
         },
         "tiled-prop-test.tmj#tiles": {

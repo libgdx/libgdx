@@ -239,6 +239,7 @@ public class TiledMapPropertiesTest extends GdxTest {
 		listClassProps.put("classEnumStr", "STR2");
 		listClassProps.put("classObj", null);
 		listProp.add(listClassProps);
+		listProp.add("first line\nsecond line");
 		expectedProps.put("someList", listProp);
 		objProps.remove("x");
 		objProps.remove("y");
@@ -247,6 +248,9 @@ public class TiledMapPropertiesTest extends GdxTest {
 		objProps.remove("height");
 		objProps.remove("rotation");
 		objProps.remove("type");
+		// the line break of the TMX multi-line string depends on how the file was checked out
+		Array<Object> actualList = (Array<Object>)objProps.get("someList");
+		actualList.set(actualList.size - 1, ((String)actualList.peek()).replace("\r\n", "\n"));
 		verifyProperty("someList", expectedProps, objProps);
 
 		// verify empty list

@@ -85,6 +85,8 @@
      <item propertytype="enumStr" value="STR2"/>
      <item propertytype="enumStrMulti" value="STR2"/>
      <item type="class" propertytype="testClass"/>
+     <item>first line
+second line</item>
     </property>
    </properties>
   </object>
