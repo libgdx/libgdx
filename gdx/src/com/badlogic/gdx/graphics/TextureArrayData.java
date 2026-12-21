@@ -64,7 +64,7 @@ public interface TextureArrayData {
 	/** Specifies the format of the pixel data
 	 * @return the format of this TextureArray
 	 * @see <a href="https://registry.khronos.org/OpenGL-Refpages/gl4/html/glTexImage3D.xhtml">glTexImage3D</a> */
-	public int getFormat();
+	public int getFormat ();
 
 	/** @return the GL type of this TextureArray */
 	public int getGLType ();
