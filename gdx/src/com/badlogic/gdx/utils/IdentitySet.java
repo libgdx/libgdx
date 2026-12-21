@@ -55,7 +55,7 @@ public class IdentitySet<T> extends ObjectSet<T> {
 	}
 
 	protected int place (T item) {
-		return System.identityHashCode(item) >>> shift;
+		return System.identityHashCode(item) * 0x9E3779B9 >>> shift;
 	}
 
 	int locateKey (T key) {

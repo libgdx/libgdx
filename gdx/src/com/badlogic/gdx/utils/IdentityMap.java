@@ -55,7 +55,7 @@ public class IdentityMap<K, V> extends ObjectMap<K, V> {
 	}
 
 	protected int place (K item) {
-		return System.identityHashCode(item) >>> shift;
+		return System.identityHashCode(item) * 0x9E3779B9 >>> shift;
 	}
 
 	int locateKey (K key) {

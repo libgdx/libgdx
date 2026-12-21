@@ -284,12 +284,7 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 				disposeColorTexture(texture);
 			}
 
-			if (hasDepthStencilPackedBuffer) {
-				gl.glDeleteBuffer(depthStencilPackedBufferHandle);
-			} else {
-				if (bufferBuilder.hasDepthRenderBuffer) gl.glDeleteRenderbuffer(depthbufferHandle);
-				if (bufferBuilder.hasStencilRenderBuffer) gl.glDeleteRenderbuffer(stencilbufferHandle);
-			}
+			deleteRenderBuffers();
 
 			gl.glDeleteFramebuffer(framebufferHandle);
 
@@ -347,6 +342,26 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 		}
 	}
 
+
+	protected void deleteRenderBuffers () {
+		GL20 gl = Gdx.gl20;
+
+		for (int i = 0; i < colorBufferHandles.size; i++) {
+			gl.glDeleteRenderbuffer(colorBufferHandles.get(i));
+		}
+		colorBufferHandles.clear();
+
+		gl.glDeleteRenderbuffer(depthStencilPackedBufferHandle);
+		gl.glDeleteRenderbuffer(depthbufferHandle);
+		gl.glDeleteRenderbuffer(stencilbufferHandle);
+
+		depthStencilPackedBufferHandle = 0;
+		depthbufferHandle = 0;
+		stencilbufferHandle = 0;
+
+		hasDepthStencilPackedBuffer = false;
+	}
+
 	/** Releases all resources associated with the FrameBuffer. */
 	@Override
 	public void dispose () {
@@ -355,12 +370,12 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 		for (T texture : textureAttachments) {
 			disposeColorTexture(texture);
 		}
+		textureAttachments.clear();
 
-		gl.glDeleteRenderbuffer(depthStencilPackedBufferHandle);
-		gl.glDeleteRenderbuffer(depthbufferHandle);
-		gl.glDeleteRenderbuffer(stencilbufferHandle);
+		deleteRenderBuffers();
 
 		gl.glDeleteFramebuffer(framebufferHandle);
+		framebufferHandle = 0;
 
 		if (buffers.get(Gdx.app) != null) buffers.get(Gdx.app).removeValue(this, true);
 	}
