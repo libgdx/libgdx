@@ -172,6 +172,16 @@ public class ClickListener extends InputListener {
 			visualPressedTime = 0;
 	}
 
+	/** Returns when the visual press expires in {@link TimeUtils#millis()} time, or 0 if cleared. May be in the past. */
+	public long getVisualPressedTime () {
+		return visualPressedTime;
+	}
+
+	/** Sets the time returned by {@link #getVisualPressedTime()}. Does not change {@link #isPressed()}. */
+	public void setVisualPressedTime (long deadlineMillis) {
+		visualPressedTime = deadlineMillis;
+	}
+
 	/** Returns true if the mouse or touch is over the actor or pressed and within the tap square. */
 	public boolean isOver () {
 		return over || pressed;
