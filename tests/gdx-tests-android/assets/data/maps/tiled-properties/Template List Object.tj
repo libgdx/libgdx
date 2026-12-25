@@ -1,0 +1,37 @@
+{ "object":
+    {
+     "height":0,
+     "id":15,
+     "name":"Template List Object",
+     "opacity":1,
+     "point":true,
+     "properties":[
+            {
+             "name":"templateClass",
+             "propertytype":"testClass",
+             "type":"class",
+             "value":
+                {
+                 "classInt":7
+                }
+            }, 
+            {
+             "name":"templateList",
+             "type":"list",
+             "value":[
+                    {
+                     "type":"int",
+                     "value":1
+                    }, 
+                    {
+                     "type":"string",
+                     "value":"a"
+                    }]
+            }],
+     "rotation":0,
+     "type":"",
+     "visible":true,
+     "width":0
+    },
+ "type":"template"
+}

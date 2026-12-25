@@ -46,8 +46,8 @@ import com.badlogic.gdx.utils.Base64Coder;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.IntArray;
 import com.badlogic.gdx.utils.IntMap;
-import com.badlogic.gdx.utils.ObjectMap;
 import com.badlogic.gdx.utils.ObjectIntMap;
+import com.badlogic.gdx.utils.ObjectMap;
 import com.badlogic.gdx.utils.ObjectSet;
 import com.badlogic.gdx.utils.SerializationException;
 import com.badlogic.gdx.utils.StreamUtils;
@@ -552,6 +552,15 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 		return copyElement;
 	}
 
+	/** Returns a deep copy of the source element we pass in, including all of its children. */
+	protected Element cloneElementDeep (Element sourceElement) {
+		Element copyElement = cloneElementShallow(sourceElement);
+		for (int i = 0; i < sourceElement.getChildCount(); i++) {
+			copyElement.addChild(cloneElementDeep(sourceElement.getChild(i)));
+		}
+		return copyElement;
+	}
+
 	/** Merges two <properties> tags from a parent and template. Matching properties from the parent will override the
 	 * template's. */
 	protected Element mergeProperties (Element parentProps, Element templateProps) {
@@ -561,7 +570,7 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 		Element merged = new Element("properties", null);
 		// Set properties from template
 		for (Element property : templateProps.getChildrenByName("property")) {
-			merged.addChild(cloneElementShallow(property));
+			merged.addChild(cloneElementDeep(property));
 		}
 		// Set properties from the parent, matching ones from template will be overridden
 		for (Element property : parentProps.getChildrenByName("property")) {
@@ -577,7 +586,7 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 				}
 			}
 			if (existing != null) merged.removeChild(existing);
-			merged.addChild(cloneElementShallow(property));
+			merged.addChild(cloneElementDeep(property));
 		}
 		return merged;
 	}
@@ -645,6 +654,8 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 					// the actual properties of a 'class' property are stored as a new properties tag
 					properties.put(name, classProperties);
 					loadClassProperties(className, classProperties, property.getChildByName("properties"));
+				} else if ("list".equals(type)) {
+					loadListProperty(properties, name, property.getChildren());
 				} else {
 					loadBasicProperty(properties, name, value, type);
 				}
@@ -690,6 +701,15 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 				}
 				break;
 			}
+			case "list": {
+				if (classProp == null) {
+					// no list values overridden -> use default list values
+					loadListProperty(classProperties, propName, projectClassMember.defaultValue);
+				} else {
+					loadListProperty(classProperties, propName, classProp.getChildren());
+				}
+				break;
+			}
 			default: {
 				String value = classProp == null ? projectClassMember.defaultValue.asString() : getPropertyValue(classProp);
 				loadBasicProperty(classProperties, propName, value, projectClassMember.type);
@@ -699,15 +719,48 @@ public abstract class BaseTmxMapLoader<P extends BaseTiledMapLoader.Parameters> 
 		}
 	}
 
+	protected void loadListProperty (MapProperties properties, String name, Array<Element> listItems) {
+		properties.put(name, parseListProperty(name, listItems));
+	}
+
+	protected Array<Object> parseListProperty (String name, Array<Element> listItems) {
+		if (listItems == null) {
+			// empty array for empty list properties in Tiled
+			return new Array<>();
+		}
+
+		Array<Object> list = new Array<>();
+		for (int i = 0, max = listItems.size; i < max; i++) {
+			XmlReader.Element item = listItems.get(i);
+			String type = item.get("type", "string");
+			if ("list".equals(type)) {
+				list.add(parseListProperty(name, item.getChildren()));
+			} else if ("class".equals(type)) {
+				String className = item.get("propertytype");
+				MapProperties classProperties = new MapProperties();
+				loadClassProperties(className, classProperties, item.getChildByName("properties"));
+				list.add(classProperties);
+			} else if ("object".equals(type)) {
+				final int id = Integer.parseInt(item.get("value"));
+				loadObjectPropertyOfList(list, id);
+			} else {
+				list.add(castProperty(name, getPropertyValue(item), type));
+			}
+		}
+		return list;
+	}
+
 	private static String getPropertyValue (Element classProp) {
 		return classProp.getAttribute("value", classProp.getText());
 	}
 
 	protected Element getPropertyByName (Element classElement, String propName) {
-		// we use getChildrenByNameRecursively here because in case of nested classes,
-		// we get an element with a root property (=class) and inside additional property tags for the real
-		// class properties. If we just use getChildrenByName we don't get any children for a nested class.
-		for (Element property : classElement.getChildrenByNameRecursively("property")) {
+		// The element is either a 'properties' tag or a class property which contains one. Only its direct properties belong to
+		// the class. Properties further down are part of nested classes or lists and must not be matched.
+		Element properties = "properties".equals(classElement.getName()) ? classElement : classElement.getChildByName("properties");
+		if (properties == null) return null;
+
+		for (Element property : properties.getChildrenByName("property")) {
 			if (propName.equals(property.getAttribute("name"))) {
 				return property;
 			}

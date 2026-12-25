@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object name="Template List Object">
+  <properties>
+   <property name="templateClass" type="class" propertytype="testClass">
+    <properties>
+     <property name="classInt" type="int" value="7"/>
+    </properties>
+   </property>
+   <property name="templateList" type="list">
+    <item type="int" value="1"/>
+    <item value="a"/>
+   </property>
+  </properties>
+  <point/>
+ </object>
+</template>
