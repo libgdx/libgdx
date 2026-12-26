@@ -49,6 +49,11 @@ public class BSplineTest {
 		Assert.assertEquals(expectedDerivative.x, derivative.x, 0.001f);
 		Assert.assertEquals(expectedDerivative.y, derivative.y, 0.001f);
 		Assert.assertEquals(expectedDerivative.z, derivative.z, 0.001f);
+
+		Vector3 cubicDerivative = BSpline.cubic_derivative(new Vector3(), 0.5f, controlPoints, true, new Vector3());
+		Assert.assertEquals(expectedDerivative.x, cubicDerivative.x, 0.001f);
+		Assert.assertEquals(expectedDerivative.y, cubicDerivative.y, 0.001f);
+		Assert.assertEquals(expectedDerivative.z, cubicDerivative.z, 0.001f);
 	}
 
 	@Test
