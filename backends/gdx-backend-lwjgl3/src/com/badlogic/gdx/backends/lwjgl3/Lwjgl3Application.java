@@ -150,6 +150,8 @@ public class Lwjgl3Application implements Lwjgl3ApplicationBase {
 		if (config.glEmulation == Lwjgl3ApplicationConfiguration.GLEmulation.ANGLE_GLES20) postLoadANGLE();
 		windows.add(window);
 		try {
+			// Windows needs to process the icon change before a potentially slow listener.create().
+			if (HostDetection.os == Os.Windows && config.windowIconPaths != null) GLFW.glfwPollEvents();
 			loop();
 			cleanupWindows();
 		} catch (Throwable t) {
