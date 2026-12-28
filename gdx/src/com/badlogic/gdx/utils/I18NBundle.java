@@ -436,19 +436,31 @@ public class I18NBundle {
 		return result;
 	}
 
-	/** Gets a key set of loaded properties. Keys will be copied into a new set and returned.
-	 *
-	 * @return a key set of loaded properties. Never null, might be an empty set */
-	public Set<String> keys () {
-		Set<String> result = new LinkedHashSet<>();
-		ObjectMap.Keys<String> keys = properties.keys();
-		if (keys != null) {
-			for (String key : keys) {
-				result.add(key);
-			}
-		}
-		return result;
-	}
+    /** Gets a key set of loaded properties. Keys will be copied into a new set and returned.
+     *
+     * @return a key set of loaded properties. Never null, might be an empty set */
+    public Set<String> keys () {
+        return keys(false);
+    }
+
+    /** Gets a key set of loaded properties, optionally including keys from all parent bundles.
+     * Keys will be copied into a new set and returned.
+     *
+     * @param includeParentKeys whether to include keys from all parent bundles
+     * @return a key set of loaded properties. Never null, might be an empty set */
+    public Set<String> keys (boolean includeParentKeys) {
+        Set<String> result = new LinkedHashSet<>();
+        if (includeParentKeys && parent != null) {
+            result.addAll(parent.keys(true));
+        }
+        ObjectMap.Keys<String> keys = properties.keys();
+        if (keys != null) {
+            for (String key : keys) {
+                result.add(key);
+            }
+        }
+        return result;
+    }
 
 	/** Gets the string with the specified key from this bundle or one of its parent after replacing the given arguments if they
 	 * occur.
