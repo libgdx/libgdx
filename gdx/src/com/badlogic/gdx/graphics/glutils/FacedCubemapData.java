@@ -155,10 +155,12 @@ public class FacedCubemapData implements CubemapData {
 
 	@Override
 	public void consumeCubemapData () {
+		boolean generateMipMaps = false;
 		for (int i = 0; i < data.length; i++) {
 			if (data[i].getType() == TextureData.TextureDataType.Custom) {
 				data[i].consumeCustomData(GL20.GL_TEXTURE_CUBE_MAP_POSITIVE_X + i);
 			} else {
+				generateMipMaps |= data[i].useMipMaps();
 				Pixmap pixmap = data[i].consumePixmap();
 				boolean disposePixmap = data[i].disposePixmap();
 				if (data[i].getFormat() != pixmap.getFormat()) {
@@ -175,6 +177,8 @@ public class FacedCubemapData implements CubemapData {
 				if (disposePixmap) pixmap.dispose();
 			}
 		}
+		// Mipmap generation requires a complete cubemap, so wait for all six faces.
+		if (generateMipMaps) Gdx.gl.glGenerateMipmap(GL20.GL_TEXTURE_CUBE_MAP);
 	}
 
 }
