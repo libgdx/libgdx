@@ -300,6 +300,11 @@ class Lwjgl3GL30 extends Lwjgl3GL20 implements com.badlogic.gdx.graphics.GL30 {
 	}
 
 	@Override
+	public void glGetFramebufferAttachmentParameteriv (int target, int attachment, int pname, IntBuffer params) {
+		GL30.glGetFramebufferAttachmentParameteriv(target, attachment, pname, params);
+	}
+
+	@Override
 	public void glGetRenderbufferParameteriv (int target, int pname, IntBuffer params) {
 		GL30.glGetRenderbufferParameteriv(target, pname, params);
 	}

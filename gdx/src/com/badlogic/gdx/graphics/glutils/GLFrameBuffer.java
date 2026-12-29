@@ -120,6 +120,9 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 
 		checkValidBuilder();
 
+		boolean firstBuild = framebufferHandle == 0;
+		if (!firstBuild) clearRenderBufferHandles();
+
 		// iOS uses a different framebuffer handle! (not necessarily 0)
 		if (!defaultFramebufferHandleInitialized) {
 			defaultFramebufferHandleInitialized = true;
@@ -175,10 +178,14 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 
 		isMRT = bufferBuilder.textureAttachmentSpecs.size > 1;
 		int colorAttachmentCounter = 0;
-		if (isMRT) {
-			for (FrameBufferTextureAttachmentSpec attachmentSpec : bufferBuilder.textureAttachmentSpecs) {
-				T texture = createTexture(attachmentSpec);
-				textureAttachments.add(texture);
+		for (int i = 0; i < bufferBuilder.textureAttachmentSpecs.size; i++) {
+			FrameBufferTextureAttachmentSpec attachmentSpec = bufferBuilder.textureAttachmentSpecs.get(i);
+			// Managed textures have already been reloaded.
+			if (i == textureAttachments.size)
+				textureAttachments.add(createTexture(attachmentSpec));
+			else if (!textureAttachments.get(i).isManaged()) textureAttachments.set(i, createTexture(attachmentSpec));
+			T texture = textureAttachments.get(i);
+			if (isMRT) {
 				if (attachmentSpec.isColorTexture()) {
 					gl.glFramebufferTexture2D(GL20.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0 + colorAttachmentCounter,
 						GL30.GL_TEXTURE_2D, texture.getTextureObjectHandle(), 0);
@@ -190,11 +197,9 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 					gl.glFramebufferTexture2D(GL20.GL_FRAMEBUFFER, GL20.GL_STENCIL_ATTACHMENT, GL20.GL_TEXTURE_2D,
 						texture.getTextureObjectHandle(), 0);
 				}
+			} else {
+				gl.glBindTexture(texture.glTarget, texture.getTextureObjectHandle());
 			}
-		} else if (bufferBuilder.textureAttachmentSpecs.size > 0) {
-			T texture = createTexture(bufferBuilder.textureAttachmentSpecs.first());
-			textureAttachments.add(texture);
-			gl.glBindTexture(texture.glTarget, texture.getTextureObjectHandle());
 		}
 
 		for (FrameBufferRenderBufferAttachmentSpec colorBufferSpec : bufferBuilder.colorRenderBufferSpecs) {
@@ -283,6 +288,7 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 			for (T texture : textureAttachments) {
 				disposeColorTexture(texture);
 			}
+			textureAttachments.clear();
 
 			deleteRenderBuffers();
 
@@ -301,7 +307,7 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 			throw new IllegalStateException("Frame buffer couldn't be constructed: unknown error " + result);
 		}
 
-		addManagedFrameBuffer(Gdx.app, this);
+		if (firstBuild) addManagedFrameBuffer(Gdx.app, this);
 	}
 
 	private void checkValidBuilder () {
@@ -348,12 +354,16 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 		for (int i = 0; i < colorBufferHandles.size; i++) {
 			gl.glDeleteRenderbuffer(colorBufferHandles.get(i));
 		}
-		colorBufferHandles.clear();
 
 		gl.glDeleteRenderbuffer(depthStencilPackedBufferHandle);
 		gl.glDeleteRenderbuffer(depthbufferHandle);
 		gl.glDeleteRenderbuffer(stencilbufferHandle);
 
+		clearRenderBufferHandles();
+	}
+
+	private void clearRenderBufferHandles () {
+		colorBufferHandles.clear();
 		depthStencilPackedBufferHandle = 0;
 		depthbufferHandle = 0;
 		stencilbufferHandle = 0;
@@ -562,8 +572,8 @@ public abstract class GLFrameBuffer<T extends GLTexture> implements Disposable {
 		buffers.put(app, managedResources);
 	}
 
-	/** Invalidates all frame buffers. This can be used when the OpenGL context is lost to rebuild all managed frame buffers. This
-	 * assumes that the texture attached to this buffer has already been rebuild! Use with care. */
+	/** Rebuilds all managed frame buffers after context loss. Managed textures must have been reloaded first. Unmanaged
+	 * attachments are recreated, so get them again after a context loss. */
 	public static void invalidateAllFrameBuffers (Application app) {
 		if (Gdx.gl20 == null) return;
 
