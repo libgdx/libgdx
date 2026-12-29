@@ -195,7 +195,7 @@ public class BaseAnimationController {
 		final NodeKeyframe firstKeyframe = nodeAnim.translation.get(index);
 		out.set((Vector3)firstKeyframe.value);
 
-		if (++index < nodeAnim.translation.size) {
+		if (time > firstKeyframe.keytime && ++index < nodeAnim.translation.size) {
 			final NodeKeyframe<Vector3> secondKeyframe = nodeAnim.translation.get(index);
 			final float t = (time - firstKeyframe.keytime) / (secondKeyframe.keytime - firstKeyframe.keytime);
 			out.lerp(secondKeyframe.value, t);
@@ -211,7 +211,7 @@ public class BaseAnimationController {
 		final NodeKeyframe firstKeyframe = nodeAnim.rotation.get(index);
 		out.set((Quaternion)firstKeyframe.value);
 
-		if (++index < nodeAnim.rotation.size) {
+		if (time > firstKeyframe.keytime && ++index < nodeAnim.rotation.size) {
 			final NodeKeyframe<Quaternion> secondKeyframe = nodeAnim.rotation.get(index);
 			final float t = (time - firstKeyframe.keytime) / (secondKeyframe.keytime - firstKeyframe.keytime);
 			out.slerp(secondKeyframe.value, t);
@@ -227,7 +227,7 @@ public class BaseAnimationController {
 		final NodeKeyframe firstKeyframe = nodeAnim.scaling.get(index);
 		out.set((Vector3)firstKeyframe.value);
 
-		if (++index < nodeAnim.scaling.size) {
+		if (time > firstKeyframe.keytime && ++index < nodeAnim.scaling.size) {
 			final NodeKeyframe<Vector3> secondKeyframe = nodeAnim.scaling.get(index);
 			final float t = (time - firstKeyframe.keytime) / (secondKeyframe.keytime - firstKeyframe.keytime);
 			out.lerp(secondKeyframe.value, t);
