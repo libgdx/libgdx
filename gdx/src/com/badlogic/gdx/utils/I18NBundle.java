@@ -440,7 +440,19 @@ public class I18NBundle {
 	 *
 	 * @return a key set of loaded properties. Never null, might be an empty set */
 	public Set<String> keys () {
+		return keys(false);
+	}
+
+	/** Gets a key set of loaded properties, optionally including keys from all parent bundles. Keys will be copied into a new set
+	 * and returned.
+	 *
+	 * @param includeParentKeys whether to include keys from all parent bundles
+	 * @return a key set of loaded properties. Never null, might be an empty set */
+	public Set<String> keys (boolean includeParentKeys) {
 		Set<String> result = new LinkedHashSet<>();
+		if (includeParentKeys && parent != null) {
+			result.addAll(parent.keys(true));
+		}
 		ObjectMap.Keys<String> keys = properties.keys();
 		if (keys != null) {
 			for (String key : keys) {
