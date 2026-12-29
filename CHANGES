@@ -23,6 +23,8 @@
 - PolygonSpriteBatch: use IndexBufferObject instead of IndexBufferObjectSubData on GL30.
 - API Addition: LWJGL3: Added Lwjgl3ApplicationConfiguration#setScaleFramebuffer(boolean) to control the GLFW_SCALE_FRAMEBUFFER hint.
 - Fixed IdentityMap and IdentitySet hashing.
+- Fixed context loss restore for FrameBuffer and VAO meshes.
+- API Addition: LWJGL2, LWJGL3: GL30 framebuffer attachment query.
 
 [1.14.2]
 - [BREAKING CHANGE] Revert InputMultiplexer and set addAll return types that were breaking changes in 1.14.1. #7805

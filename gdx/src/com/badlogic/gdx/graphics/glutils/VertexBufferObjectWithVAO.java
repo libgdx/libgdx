@@ -276,6 +276,7 @@ public class VertexBufferObjectWithVAO implements VertexData {
 		((Buffer)tmpHandle).clear();
 		Gdx.gl30.glGenVertexArrays(1, tmpHandle);
 		vaoHandle = tmpHandle.get();
+		cachedLocations.clear();
 	}
 
 	private void deleteVAO () {
