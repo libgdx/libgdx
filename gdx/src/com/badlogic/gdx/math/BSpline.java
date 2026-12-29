@@ -51,7 +51,7 @@ public class BSpline<T extends Vector<T>> implements Path<T> {
 		float u = t * n;
 		int i = (t >= 1f) ? (n - 1) : (int)u;
 		u -= i;
-		return cubic(out, i, u, points, continuous, tmp);
+		return cubic_derivative(out, i, u, points, continuous, tmp);
 	}
 
 	/** Calculates the cubic b-spline value for the given span (i) at the given position (u).
