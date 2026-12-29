@@ -194,14 +194,15 @@ public class Actor {
 		event.setCapture(capture);
 		if (event.getStage() == null) event.setStage(stage);
 
+		listeners.begin();
 		try {
-			listeners.begin();
 			for (int i = 0, n = listeners.size; i < n; i++)
 				if (listeners.get(i).handle(event)) event.handle();
-			listeners.end();
 		} catch (RuntimeException ex) {
 			String context = toString();
 			throw new RuntimeException("Actor: " + context.substring(0, Math.min(context.length(), 128)), ex);
+		} finally {
+			listeners.end();
 		}
 
 		return event.isCancelled();
