@@ -12,6 +12,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.tests.utils.GdxTest;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.ScreenUtils;
 
@@ -214,6 +215,191 @@ public class TiledMapPropertiesTest extends GdxTest {
 		objProps.remove("height");
 		objProps.remove("rotation");
 		verifyProperty("classObjProps", expectedProps, objProps);
+
+		// verify simple list property (no nested list)
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Simple List Object");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		Array<Object> listProp = new Array<>();
+		listProp.add(true);
+		listProp.add(Color.RED);
+		listProp.add(4.2f);
+		listProp.add("tiled-prop-test.tiled-project");
+		listProp.add(42);
+		listProp.add(tiledMap.getLayers().get("object layer").getObjects().get("Test Object"));
+		listProp.add("someText");
+		listProp.add(1);
+		listProp.add(2);
+		listProp.add("STR2");
+		listProp.add("STR2");
+		MapProperties listClassProps = new MapProperties();
+		listClassProps.put("classColor", Color.GREEN);
+		listClassProps.put("classStr", "");
+		listClassProps.put("classInt", 1);
+		listClassProps.put("classEnumStr", "STR2");
+		listClassProps.put("classObj", null);
+		listProp.add(listClassProps);
+		listProp.add("first line\nsecond line");
+		expectedProps.put("someList", listProp);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		// the line break of the TMX multi-line string depends on how the file was checked out
+		Array<Object> actualList = (Array<Object>)objProps.get("someList");
+		actualList.set(actualList.size - 1, ((String)actualList.peek()).replace("\r\n", "\n"));
+		verifyProperty("someList", expectedProps, objProps);
+
+		// verify empty list
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Empty List Object");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		expectedProps.put("aList", new Array<>());
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("aList", expectedProps, objProps);
+
+		// verify nested list (as part of a class)
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Class Nested List Object (defaults only)");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(4);
+		listProp.add(2);
+		listProp.add(new Array<>());
+		listProp.add(new Array<>(new String[] {"some", "str"}));
+		expectedProps.put("classList", listProp);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("classList", expectedProps, objProps);
+
+		// verify nested list with overrides (as part of a class)
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Class Nested List Object (overrides)");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(5);
+		listProp.add(2);
+		listProp.add(new Array<>());
+		listProp.add(new Array<>(new String[] {"some", "text"}));
+		expectedProps.put("classList", listProp);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("classList", expectedProps, objProps);
+
+		// verify list inside a class property
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Class Property List Defaults");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(4);
+		listProp.add(2);
+		listProp.add(new Array<>());
+		listProp.add(new Array<>(new String[] {"some", "str"}));
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClassList");
+		nestedProps.put("classList", listProp);
+		expectedProps.put("listClass", nestedProps);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("listClass", expectedProps, objProps);
+
+		// verify list with overrides inside a class property
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Class Property List Overrides");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(6);
+		listProp.add(2);
+		listProp.add(new Array<>());
+		listProp.add(new Array<>(new String[] {"some", "prop"}));
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClassList");
+		nestedProps.put("classList", listProp);
+		expectedProps.put("listClass", nestedProps);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("listClass", expectedProps, objProps);
+
+		// verify that values of classes inside a list don't leak into the surrounding class
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("List Leak Object");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listClassProps = new MapProperties();
+		listClassProps.put("classColor", Color.GREEN);
+		listClassProps.put("classStr", "");
+		listClassProps.put("classInt", 99);
+		listClassProps.put("classEnumStr", "STR2");
+		listClassProps.put("classObj", null);
+		listProp = new Array<>();
+		listProp.add(listClassProps);
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClassListHolder");
+		nestedProps.put("classInt", 1); // default value, not the 99 of the list item
+		nestedProps.put("classItems", listProp);
+		expectedProps.put("holder", nestedProps);
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("holder", expectedProps, objProps);
+
+		// verify that list and class properties of a template are kept if the instance has own properties
+		mapObj = tiledMap.getLayers().get("object layer").getObjects().get("Template List Object");
+		objProps = mapObj.getProperties();
+		expectedProps = new MapProperties();
+		listProp = new Array<>();
+		listProp.add(1);
+		listProp.add("a");
+		expectedProps.put("templateList", listProp);
+		nestedProps = new MapProperties();
+		nestedProps.put("type", "testClass");
+		nestedProps.put("classColor", Color.GREEN);
+		nestedProps.put("classStr", "");
+		nestedProps.put("classInt", 7);
+		nestedProps.put("classEnumStr", "STR2");
+		nestedProps.put("classObj", null);
+		expectedProps.put("templateClass", nestedProps);
+		expectedProps.put("instanceProp", "own");
+		objProps.remove("x");
+		objProps.remove("y");
+		objProps.remove("id");
+		objProps.remove("width");
+		objProps.remove("height");
+		objProps.remove("rotation");
+		objProps.remove("type");
+		verifyProperty("templateList", expectedProps, objProps);
 	}
 
 	private <T> void verifyProperty (String propName, T expected, T actual) {
