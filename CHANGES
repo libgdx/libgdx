@@ -23,6 +23,7 @@
 - PolygonSpriteBatch: use IndexBufferObject instead of IndexBufferObjectSubData on GL30.
 - API Addition: LWJGL3: Added Lwjgl3ApplicationConfiguration#setScaleFramebuffer(boolean) to control the GLFW_SCALE_FRAMEBUFFER hint.
 - Fixed IdentityMap and IdentitySet hashing.
+- Fixed TiledDrawable sampling outside flipped texture regions when drawing partial tiles (see #5097).
 - Fixed incorrect tile culling in IsometricTiledMapRenderer for tiles with non-2:1 aspect ratios (see #5157).
 
 [1.14.2]

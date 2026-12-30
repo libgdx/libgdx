@@ -57,8 +57,9 @@ public class TiledDrawable extends TextureRegionDrawable {
 		final float regionHeight = textureRegion.getRegionHeight() * scale;
 
 		final Texture texture = textureRegion.getTexture();
-		final float textureWidth = texture.getWidth() * scale;
-		final float textureHeight = texture.getHeight() * scale;
+		// Partial tiles advance from the corresponding edge in the direction of the region's UVs.
+		final float textureWidth = texture.getWidth() * (textureRegion.isFlipX() ? -scale : scale);
+		final float textureHeight = texture.getHeight() * (textureRegion.isFlipY() ? -scale : scale);
 		final float u = textureRegion.getU();
 		final float v = textureRegion.getV();
 		final float u2 = textureRegion.getU2();
