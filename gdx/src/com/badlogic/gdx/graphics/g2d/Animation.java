@@ -80,6 +80,7 @@ public class Animation<T> {
 
 	/** Returns a frame based on the so called state time. This is the amount of seconds an object has spent in the state this
 	 * Animation instance represents, e.g. running, jumping and so on. The mode specifies whether the animation is looping or not.
+	 * The looping parameter has no effect on {@link PlayMode#LOOP_PINGPONG} or {@link PlayMode#LOOP_RANDOM}.
 	 * 
 	 * @param stateTime the time spent in the state represented by this animation.
 	 * @param looping whether the animation is looping or not.
@@ -93,11 +94,10 @@ public class Animation<T> {
 				playMode = PlayMode.LOOP;
 			else
 				playMode = PlayMode.LOOP_REVERSED;
-		} else if (!looping && !(playMode == PlayMode.NORMAL || playMode == PlayMode.REVERSED)) {
+		} else if (!looping) {
 			if (playMode == PlayMode.LOOP_REVERSED)
 				playMode = PlayMode.REVERSED;
-			else
-				playMode = PlayMode.LOOP;
+			else if (playMode == PlayMode.LOOP) playMode = PlayMode.NORMAL;
 		}
 
 		T frame = getKeyFrame(stateTime);
