@@ -53,31 +53,31 @@ public class TiledDrawable extends TextureRegionDrawable {
 
 	public static void draw (Batch batch, TextureRegion textureRegion, float x, float y, float width, float height, float scale,
 		int align) {
-		final float regionWidth = textureRegion.getRegionWidth() * scale;
-		final float regionHeight = textureRegion.getRegionHeight() * scale;
+		final float scaledTileWidth = textureRegion.getRegionWidth() * scale;
+		final float scaledTileHeight = textureRegion.getRegionHeight() * scale;
 
 		final Texture texture = textureRegion.getTexture();
-		// Partial tiles advance from the corresponding edge in the direction of the region's UVs.
-		final float textureWidth = texture.getWidth() * (textureRegion.isFlipX() ? -scale : scale);
-		final float textureHeight = texture.getHeight() * (textureRegion.isFlipY() ? -scale : scale);
+		// Flipping reverses the UV step for partial tiles without changing the tile size used for layout.
+		final float signedTextureWidth = texture.getWidth() * (textureRegion.isFlipX() ? -scale : scale);
+		final float signedTextureHeight = texture.getHeight() * (textureRegion.isFlipY() ? -scale : scale);
 		final float u = textureRegion.getU();
 		final float v = textureRegion.getV();
 		final float u2 = textureRegion.getU2();
 		final float v2 = textureRegion.getV2();
 
-		int fullX = (int)(width / regionWidth);
+		int fullX = (int)(width / scaledTileWidth);
 		final float leftPartialWidth;
 		final float rightPartialWidth;
 		if (Align.isLeft(align)) {
 			leftPartialWidth = 0f;
-			rightPartialWidth = width - (regionWidth * fullX);
+			rightPartialWidth = width - (scaledTileWidth * fullX);
 		} else if (Align.isRight(align)) {
-			leftPartialWidth = width - (regionWidth * fullX);
+			leftPartialWidth = width - (scaledTileWidth * fullX);
 			rightPartialWidth = 0f;
 		} else {
 			if (fullX != 0) {
 				fullX = fullX % 2 == 1 ? fullX : fullX - 1;
-				final float leftRight = 0.5f * (width - (regionWidth * fullX));
+				final float leftRight = 0.5f * (width - (scaledTileWidth * fullX));
 				leftPartialWidth = leftRight;
 				rightPartialWidth = leftRight;
 			} else {
@@ -85,19 +85,19 @@ public class TiledDrawable extends TextureRegionDrawable {
 				rightPartialWidth = 0f;
 			}
 		}
-		int fullY = (int)(height / regionHeight);
+		int fullY = (int)(height / scaledTileHeight);
 		final float topPartialHeight;
 		final float bottomPartialHeight;
 		if (Align.isTop(align)) {
 			topPartialHeight = 0f;
-			bottomPartialHeight = height - (regionHeight * fullY);
+			bottomPartialHeight = height - (scaledTileHeight * fullY);
 		} else if (Align.isBottom(align)) {
-			topPartialHeight = height - (regionHeight * fullY);
+			topPartialHeight = height - (scaledTileHeight * fullY);
 			bottomPartialHeight = 0f;
 		} else {
 			if (fullY != 0) {
 				fullY = fullY % 2 == 1 ? fullY : fullY - 1;
-				final float topBottom = 0.5f * (height - (regionHeight * fullY));
+				final float topBottom = 0.5f * (height - (scaledTileHeight * fullY));
 				topPartialHeight = topBottom;
 				bottomPartialHeight = topBottom;
 			} else {
@@ -111,32 +111,32 @@ public class TiledDrawable extends TextureRegionDrawable {
 
 		// Left edge
 		if (leftPartialWidth > 0f) {
-			final float leftEdgeU = u2 - (leftPartialWidth / textureWidth);
+			final float leftEdgeU = u2 - (leftPartialWidth / signedTextureWidth);
 
 			// Left bottom partial
 			if (bottomPartialHeight > 0f) {
-				final float leftBottomV = v + (bottomPartialHeight / textureHeight);
+				final float leftBottomV = v + (bottomPartialHeight / signedTextureHeight);
 				batch.draw(texture, drawX, drawY, leftPartialWidth, bottomPartialHeight, leftEdgeU, leftBottomV, u2, v);
 				drawY += bottomPartialHeight;
 			}
 
 			// Left center partials
 			if (fullY == 0 && Align.isCenterVertical(align)) {
-				final float vOffset = 0.5f * (v2 - v) * (1f - (height / regionHeight));
+				final float vOffset = 0.5f * (v2 - v) * (1f - (height / scaledTileHeight));
 				final float leftCenterV = v2 - vOffset;
 				final float leftCenterV2 = v + vOffset;
 				batch.draw(texture, drawX, drawY, leftPartialWidth, height, leftEdgeU, leftCenterV, u2, leftCenterV2);
 				drawY += height;
 			} else {
 				for (int i = 0; i < fullY; i++) {
-					batch.draw(texture, drawX, drawY, leftPartialWidth, regionHeight, leftEdgeU, v2, u2, v);
-					drawY += regionHeight;
+					batch.draw(texture, drawX, drawY, leftPartialWidth, scaledTileHeight, leftEdgeU, v2, u2, v);
+					drawY += scaledTileHeight;
 				}
 			}
 
 			// Left top partial
 			if (topPartialHeight > 0f) {
-				final float leftTopV = v2 - (topPartialHeight / textureHeight);
+				final float leftTopV = v2 - (topPartialHeight / signedTextureHeight);
 				batch.draw(texture, drawX, drawY, leftPartialWidth, topPartialHeight, leftEdgeU, v2, u2, leftTopV);
 			}
 		}
@@ -148,18 +148,18 @@ public class TiledDrawable extends TextureRegionDrawable {
 				drawX = x + leftPartialWidth;
 				drawY = y;
 
-				final float centerBottomV = v + (bottomPartialHeight / textureHeight);
+				final float centerBottomV = v + (bottomPartialHeight / signedTextureHeight);
 
 				if (fullX == 0 && Align.isCenterHorizontal(align)) {
-					final float uOffset = 0.5f * (u2 - u) * (1f - (width / regionWidth));
+					final float uOffset = 0.5f * (u2 - u) * (1f - (width / scaledTileWidth));
 					final float centerBottomU = u + uOffset;
 					final float centerBottomU2 = u2 - uOffset;
 					batch.draw(texture, drawX, drawY, width, bottomPartialHeight, centerBottomU, centerBottomV, centerBottomU2, v);
 					drawX += width;
 				} else {
 					for (int i = 0; i < fullX; i++) {
-						batch.draw(texture, drawX, drawY, regionWidth, bottomPartialHeight, u, centerBottomV, u2, v);
-						drawX += regionWidth;
+						batch.draw(texture, drawX, drawY, scaledTileWidth, bottomPartialHeight, u, centerBottomV, u2, v);
+						drawX += scaledTileWidth;
 					}
 				}
 			}
@@ -171,8 +171,8 @@ public class TiledDrawable extends TextureRegionDrawable {
 				final int originalFullX = fullX;
 				final int originalFullY = fullY;
 
-				float centerCenterDrawWidth = regionWidth;
-				float centerCenterDrawHeight = regionHeight;
+				float centerCenterDrawWidth = scaledTileWidth;
+				float centerCenterDrawHeight = scaledTileHeight;
 				float centerCenterU = u;
 				float centerCenterU2 = u2;
 				float centerCenterV = v2;
@@ -180,14 +180,14 @@ public class TiledDrawable extends TextureRegionDrawable {
 				if (fullX == 0 && Align.isCenterHorizontal(align)) {
 					fullX = 1;
 					centerCenterDrawWidth = width;
-					final float uOffset = 0.5f * (u2 - u) * (1f - (width / regionWidth));
+					final float uOffset = 0.5f * (u2 - u) * (1f - (width / scaledTileWidth));
 					centerCenterU = u + uOffset;
 					centerCenterU2 = u2 - uOffset;
 				}
 				if (fullY == 0 && Align.isCenterVertical(align)) {
 					fullY = 1;
 					centerCenterDrawHeight = height;
-					final float vOffset = 0.5f * (v2 - v) * (1f - (height / regionHeight));
+					final float vOffset = 0.5f * (v2 - v) * (1f - (height / scaledTileHeight));
 					centerCenterV = v2 - vOffset;
 					centerCenterV2 = v + vOffset;
 				}
@@ -209,18 +209,18 @@ public class TiledDrawable extends TextureRegionDrawable {
 			if (topPartialHeight > 0f) {
 				drawX = x + leftPartialWidth;
 
-				final float centerTopV = v2 - (topPartialHeight / textureHeight);
+				final float centerTopV = v2 - (topPartialHeight / signedTextureHeight);
 
 				if (fullX == 0 && Align.isCenterHorizontal(align)) {
-					final float uOffset = 0.5f * (u2 - u) * (1f - (width / regionWidth));
+					final float uOffset = 0.5f * (u2 - u) * (1f - (width / scaledTileWidth));
 					final float centerTopU = u + uOffset;
 					final float centerTopU2 = u2 - uOffset;
 					batch.draw(texture, drawX, drawY, width, topPartialHeight, centerTopU, v2, centerTopU2, centerTopV);
 					drawX += width;
 				} else {
 					for (int i = 0; i < fullX; i++) {
-						batch.draw(texture, drawX, drawY, regionWidth, topPartialHeight, u, v2, u2, centerTopV);
-						drawX += regionWidth;
+						batch.draw(texture, drawX, drawY, scaledTileWidth, topPartialHeight, u, v2, u2, centerTopV);
+						drawX += scaledTileWidth;
 					}
 				}
 			}
@@ -230,32 +230,32 @@ public class TiledDrawable extends TextureRegionDrawable {
 		if (rightPartialWidth > 0f) {
 			drawY = y;
 
-			final float rightEdgeU2 = u + (rightPartialWidth / textureWidth);
+			final float rightEdgeU2 = u + (rightPartialWidth / signedTextureWidth);
 
 			// Right bottom partial
 			if (bottomPartialHeight > 0f) {
-				final float rightBottomV = v + (bottomPartialHeight / textureHeight);
+				final float rightBottomV = v + (bottomPartialHeight / signedTextureHeight);
 				batch.draw(texture, drawX, drawY, rightPartialWidth, bottomPartialHeight, u, rightBottomV, rightEdgeU2, v);
 				drawY += bottomPartialHeight;
 			}
 
 			// Right center partials
 			if (fullY == 0 && Align.isCenterVertical(align)) {
-				final float vOffset = 0.5f * (v2 - v) * (1f - (height / regionHeight));
+				final float vOffset = 0.5f * (v2 - v) * (1f - (height / scaledTileHeight));
 				final float rightCenterV = v2 - vOffset;
 				final float rightCenterV2 = v + vOffset;
 				batch.draw(texture, drawX, drawY, rightPartialWidth, height, u, rightCenterV, rightEdgeU2, rightCenterV2);
 				drawY += height;
 			} else {
 				for (int i = 0; i < fullY; i++) {
-					batch.draw(texture, drawX, drawY, rightPartialWidth, regionHeight, u, v2, rightEdgeU2, v);
-					drawY += regionHeight;
+					batch.draw(texture, drawX, drawY, rightPartialWidth, scaledTileHeight, u, v2, rightEdgeU2, v);
+					drawY += scaledTileHeight;
 				}
 			}
 
 			// Right top partial
 			if (topPartialHeight > 0f) {
-				final float rightTopV = v2 - (topPartialHeight / textureHeight);
+				final float rightTopV = v2 - (topPartialHeight / signedTextureHeight);
 				batch.draw(texture, drawX, drawY, rightPartialWidth, topPartialHeight, u, v2, rightEdgeU2, rightTopV);
 			}
 		}
