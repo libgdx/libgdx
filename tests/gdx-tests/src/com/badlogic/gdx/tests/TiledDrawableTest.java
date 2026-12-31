@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.utils.TiledDrawable;
 import com.badlogic.gdx.tests.utils.GdxTest;
@@ -43,9 +44,9 @@ public class TiledDrawableTest extends GdxTest {
 		final Batch batch = stage.getBatch();
 		batch.begin();
 
-		font.draw(batch,
-			"Scale: " + tiledDrawable.getScale() + "  (to change scale press: 'A' -" + SCALE_CHANGE + ", 'D' +" + SCALE_CHANGE + ")",
-			8, 20);
+		TextureRegion region = tiledDrawable.getRegion();
+		font.draw(batch, "Scale " + tiledDrawable.getScale() + " (A/D)    Flip X " + region.isFlipX() + " (X)    Flip Y "
+			+ region.isFlipY() + " (Y)", 8, 20);
 
 		final float leftSpacingX = 40;
 		final float spacingX = 80;
@@ -92,6 +93,10 @@ public class TiledDrawableTest extends GdxTest {
 			tiledDrawable.setScale(Math.max(SCALE_CHANGE, tiledDrawable.getScale() - SCALE_CHANGE));
 		} else if (keycode == Input.Keys.D) {
 			tiledDrawable.setScale(tiledDrawable.getScale() + SCALE_CHANGE);
+		} else if (keycode == Input.Keys.X) {
+			tiledDrawable.getRegion().flip(true, false);
+		} else if (keycode == Input.Keys.Y) {
+			tiledDrawable.getRegion().flip(false, true);
 		}
 		return true;
 	}
