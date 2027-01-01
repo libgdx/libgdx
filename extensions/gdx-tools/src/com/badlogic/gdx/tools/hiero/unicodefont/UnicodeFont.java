@@ -365,7 +365,7 @@ public class UnicodeFont {
 				GL11.glVertex3f(glyphX + glyph.getWidth(), glyphY, 0);
 			}
 
-			if (glyphIndex > 0) extraX += paddingRight + paddingLeft + paddingAdvanceX;
+			extraX += paddingRight + paddingLeft + paddingAdvanceX;
 			maxWidth = Math.max(maxWidth, bounds.x + extraX + bounds.width);
 			totalHeight = Math.max(totalHeight, ascent + bounds.y + bounds.height);
 
