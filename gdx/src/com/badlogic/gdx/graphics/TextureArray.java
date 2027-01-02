@@ -76,7 +76,7 @@ public class TextureArray extends GLTexture {
 
 		bind();
 		Gdx.gl30.glTexImage3D(GL30.GL_TEXTURE_2D_ARRAY, 0, data.getInternalFormat(), data.getWidth(), data.getHeight(),
-			data.getDepth(), 0, data.getInternalFormat(), data.getGLType(), null);
+			data.getDepth(), 0, data.getFormat(), data.getGLType(), null);
 
 		if (!data.isPrepared()) data.prepare();
 

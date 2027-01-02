@@ -126,6 +126,11 @@ public class FileTextureArrayData implements TextureArrayData {
 	}
 
 	@Override
+	public int getFormat () {
+		return getInternalFormat();
+	}
+
+	@Override
 	public int getGLType () {
 		return Pixmap.Format.toGlType(format);
 	}
