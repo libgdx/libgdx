@@ -7,6 +7,7 @@
 - API Addition: Json#getUsePrototypes(), so a Json.Serializable can restore the setting it changed.
 - API Addition: PolygonSpriteBatch#getMaxVertices() and getMaxTriangles().
 - API Removal: Removed LwjglApplet (Java applets are obsolete). ApplicationType.Applet is deprecated.
+- API Fix: Hiding a modal Window releases its Scene2D input focus (see #7755).
 - API Fix: Box2D PolygonShape now uses same welding threshold on GWT as other platforms.
 - API Fix: ParticleEffectActor#cancel() now correctly stops the particle effect rather than starting it (see #7869)
 - iOS: Made iOS Preferences flush() implementation atomic (see #7833)
