@@ -1415,12 +1415,21 @@ public class DefaultAndroidInput extends AbstractInput implements AndroidInput, 
 			@Override
 			public void onBackInvoked () {
 				synchronized (DefaultAndroidInput.this) {
-					KeyEvent event = new KeyEvent();
-					event.timeStamp = System.nanoTime();
+					// A committed predictive back gesture is a complete key press.
+					long timeStamp = System.nanoTime();
+					KeyEvent event = usedKeyEvents.obtain();
+					event.timeStamp = timeStamp;
 					event.type = KeyEvent.KEY_DOWN;
 					event.keyCode = Keys.BACK;
 					event.keyChar = 0;
 					keyEvents.add(event);
+					event = usedKeyEvents.obtain();
+					event.timeStamp = timeStamp;
+					event.type = KeyEvent.KEY_UP;
+					event.keyCode = Keys.BACK;
+					event.keyChar = 0;
+					keyEvents.add(event);
+					app.getGraphics().requestRendering();
 				}
 			}
 		};
